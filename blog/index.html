@@ -11,9 +11,7 @@
     />
     <link rel="icon" href="../images/favicon.png" type="image/png" sizes="32x32" />
     <script>
-      if (Object.hasOwn(HTMLElement.prototype, "popover")) {
-        document.documentElement.classList.add("nav-popover");
-      }
+      document.documentElement.classList.add("nav-js");
     </script>
     <link rel="stylesheet" href="../css/index.css" />
     <link rel="stylesheet" href="../css/blog.css" />
@@ -34,12 +32,15 @@
           <button
             class="nav-toggle"
             type="button"
-            popovertarget="site-nav-list"
-            popovertargetaction="toggle"
             aria-controls="site-nav-list"
             aria-expanded="false"
           >
-            Menu
+            <span class="sr-only" data-nav-label>Menu</span>
+            <span class="nav-toggle-icon" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
           </button>
 
           <ul id="site-nav-list" class="site-nav-list" role="list">

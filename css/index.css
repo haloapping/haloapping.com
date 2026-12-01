@@ -253,17 +253,18 @@ main {
   display: none;
   align-items: center;
   justify-content: center;
-  min-height: 2.75rem;
-  padding: 0.75rem 1rem;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: transparent;
   color: var(--ink);
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .nav-toggle:hover,
@@ -271,6 +272,52 @@ main {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--paper);
+}
+
+.nav-toggle-icon {
+  position: relative;
+  display: block;
+  inline-size: 1.05rem;
+  block-size: 0.75rem;
+}
+
+.nav-toggle-icon span {
+  position: absolute;
+  left: 0;
+  inline-size: 100%;
+  block-size: 1.5px;
+  border-radius: 999px;
+  background: currentColor;
+  transition:
+    transform 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.nav-toggle-icon span:nth-child(1) {
+  top: 0;
+}
+
+.nav-toggle-icon span:nth-child(2) {
+  top: calc(50% - 0.75px);
+}
+
+.nav-toggle-icon span:nth-child(3) {
+  bottom: 0;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-icon span:nth-child(1) {
+  top: calc(50% - 0.75px);
+  transform: rotate(45deg);
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-icon span:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-icon span:nth-child(3) {
+  top: calc(50% - 0.75px);
+  bottom: auto;
+  transform: rotate(-45deg);
 }
 
 /* ---------- Type helpers ---------- */
@@ -541,51 +588,75 @@ main {
     display: none;
   }
 
-  /* With Popover support, the nav collapses behind the Menu button. */
-  .nav-popover .site-header {
+  /* With script, the nav collapses behind a hamburger. */
+  .nav-js .site-header {
     flex-wrap: nowrap;
   }
 
-  .nav-popover .nav-toggle {
-    display: inline-flex;
-    anchor-name: --nav-toggle;
-  }
-
-  .nav-popover .site-nav {
+  .nav-js .site-nav {
     flex-basis: auto;
   }
 
-  .nav-popover .site-nav-list {
-    position: fixed;
+  .nav-js .nav-toggle {
+    display: inline-flex;
+  }
+
+  .nav-js .site-nav-list {
+    position: absolute;
     inset: auto;
-    inset-block-start: 4.75rem;
-    inset-block-start: anchor(--nav-toggle bottom);
-    inset-inline-end: 1rem;
-    display: none;
-    inline-size: min(80dvw, 24rem);
-    max-inline-size: calc(100dvw - 2rem);
+    inset-block-start: calc(100% + 0.5rem);
+    inset-inline-end: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    inline-size: min(18rem, calc(100vw - 2rem));
+    max-inline-size: calc(100vw - 2rem);
     block-size: auto;
-    max-block-size: calc(100dvh - 6rem);
-    margin-block-start: 0.5rem;
-    padding: 0.25rem 1rem;
+    max-block-size: calc(100dvh - 7rem);
+    margin: 0;
+    padding: 0.35rem 1rem;
     overflow: auto;
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 -0.4rem;
+    pointer-events: none;
     border: 1px solid var(--line-strong);
     border-radius: 14px;
     background: var(--surface);
     box-shadow: 0 18px 40px rgba(23, 24, 20, 0.12);
   }
 
-  .nav-popover .site-nav-list:popover-open {
-    display: block;
+  .nav-js .site-nav[data-open] .site-nav-list {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    pointer-events: auto;
   }
 
-  .nav-popover .site-nav-list li + li {
+  .nav-js .site-nav-list li + li {
     border-top: 1px solid var(--line);
   }
 
-  .nav-popover .site-nav-list a {
+  .nav-js .site-nav-list a {
     display: block;
-    padding: 0.85rem 0;
+    padding: 0.9rem 0;
+    font-size: 0.75rem;
+  }
+
+  .nav-js .site-nav-list a[aria-current="page"] {
+    text-decoration: none;
+  }
+
+  .nav-js .site-nav-list a[aria-current="page"]::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.35rem;
+    block-size: 0.35rem;
+    margin-inline-end: 0.55rem;
+    background: currentColor;
+    vertical-align: 0.1em;
   }
 
   .section {
@@ -595,27 +666,18 @@ main {
 }
 
 @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
-  .nav-popover .site-nav-list[popover] {
-    opacity: 0;
-    translate: 0 -0.4rem;
+  .nav-js .site-nav-list {
     transition:
       opacity 0.18s ease,
       translate 0.18s ease,
-      display 0.18s,
-      overlay 0.18s;
-    transition-behavior: allow-discrete;
+      visibility 0s linear 0.18s;
   }
 
-  .nav-popover .site-nav-list[popover]:popover-open {
-    opacity: 1;
-    translate: 0 0;
-  }
-
-  @starting-style {
-    .nav-popover .site-nav-list[popover]:popover-open {
-      opacity: 0;
-      translate: 0 -0.4rem;
-    }
+  .nav-js .site-nav[data-open] .site-nav-list {
+    transition:
+      opacity 0.18s ease,
+      translate 0.18s ease,
+      visibility 0s;
   }
 }
 
@@ -645,5 +707,10 @@ main {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .nav-toggle,
+  .nav-toggle-icon span {
+    transition: none;
   }
 }
